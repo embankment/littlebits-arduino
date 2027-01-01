@@ -2,7 +2,7 @@
 
 People who squeezed real music out of tiny 8-bit chips, collected as source material for the littleBits w6 Arduino bit.
 
-These notes come mostly from write-ups, readmes and product pages. The exceptions are Jan Ostman's own sketches, which were read and mostly test-compiled for size, and the timer and audio code in Kastle and Bleep Drum. Nothing here has been run on a w6 yet.
+These notes come mostly from write-ups, readmes and product pages. The exceptions are Jan Ostman's own sketches, which were read and mostly test-compiled for size, the timer and audio code in Kastle and Bleep Drum, and the [Nano, Micro and Arduboy projects](#nano-micro-and-arduboy-projects), most of which were test-compiled for the w6's chip. Nothing here has been run on a w6 yet.
 
 ## What the w6 gives us
 
@@ -64,6 +64,11 @@ Who uses an ATtiny here:
 | [Drum8](#drum8) | Jan Ostman | Eight drums in 6 KB of samples | ATtiny85, ATmega328 | Port, best-fitting drum box |
 | [microBeat](#microbeat) | Jan Ostman | Tiny Minipops rhythm box | ATtiny85 | Port, good fit |
 | [RMX-6 and XR10](#rmx-6-and-xr10) | Jan Ostman | Six drums, six outputs | ATmega328 | Borrow ideas |
+| [GRAINS collection](#grains-collection) | Sean Luke | Dozens of small synth programs | Nano | Mostly builds as is, remap inputs |
+| [abSynth-FM](#absynth-fm) | boochow | FM synth and step sequencer | Arduboy (32U4) | Builds as is, swap the controls |
+| [MozziScout](#mozziscout) | Tod Kurt | Mono synth, chord organ, drums | ATmega328 | Builds as is, swap the keys |
+| [303duino](#303duino) | treisti | TB-303 style MIDI synth | Nano | Builds as is, cut the knobs |
+| [MOD1 sketches](#mod1-sketches) | HAGIWO, Rob Heel | LFOs, envelopes, random sequencers | Nano | Port, often needs a new timer |
 | [Arduino MIDI Sound Module](#arduino-midi-sound-module) | DLehenbauer | 16-voice General MIDI synth | Uno | Port, ambitious |
 | [play-v6](#play-v6) | Erix | Six-voice wavetable synth | ATmega328 | Borrow technique |
 | [µsynth](#µsynth) | Jacajack | PPG-style wavetable synth | ATmega328 at 20 MHz | Needs trimming |
@@ -322,8 +327,70 @@ Listing on the saved blog page in the [zip](#where-the-code-survives) · GPLv3
 
 - [tiefpunkt's index](https://notes.tiefpunkt.com/library/janostman-synths/): the best starting point, with links to copies of most sketches.
 - [Jan-Ostman-MCU-synth](https://github.com/xiaolaba/Jan-Ostman-MCU-synth): the repo is only a pointer to a [380 MB zip](https://drive.google.com/file/d/1-D_49Xt5H6MoAZn9cbzF6EJ3OYgIx0Qh/view) of sketches, saved blog pages and some board files. The original upload it credits is already gone.
-- Not written for an AVR: the [dsp-G1](https://notes.tiefpunkt.com/library/janostman-synths/#dsp-g1--analog-modeling-synthesizer) analog modeling synth (NXP chip, source available) and the ESP8266 drum machines. A w6 port of the dsp-G1 is in [PR 5](https://github.com/embankment/littlebits-arduino/pull/5), tested only in a simulator so far. Jan's ATtiny85 article about it never included the synth engine.
+- Not written for an AVR: the [dsp-G1](https://notes.tiefpunkt.com/library/janostman-synths/#dsp-g1--analog-modeling-synthesizer) analog modeling synth (NXP chip, source available) and the ESP8266 drum machines. A w6 port of the dsp-G1 is in [Sketches/DspG1](Sketches/DspG1), tested only in a simulator so far. Jan's ATtiny85 article about it never included the synth engine.
 - **No code found yet:** Minimo (a Nano mono synth with a digital resonant filter), playWATCH and Camelion.
+
+## Nano, Micro and Arduboy projects
+
+Picked because they should move to the w6 with little work. "Builds" means it compiled for the Leonardo, which uses the w6's chip. None has been run on a w6.
+
+**Arduboy tip:** this handheld game console has the w6's chip, and its speaker is wired to D5 and D13. D5 is a w6 output snap, so Arduboy music code is worth a look.
+
+### GRAINS collection
+
+[Code](https://github.com/eclab/grains) · mostly Apache 2.0, some GPL
+
+- Dozens of programs for the AE Modular GRAINS module, which is a Nano with three knobs and one audio output.
+- Sound comes out of D9, already a w6 output snap. Most sound programs use Mozzi, and need version 1.1.2, not 2.0.
+- Of 18 programs tried, 15 built and fit with no code changes. Voice and Super were too big, and AKWF needs waveform files added first.
+
+| Program | What it is | Share of w6 flash |
+|---|---|---|
+| DX | FM oscillator, two or three operators | 46% |
+| Pluck | Plucked string | 69% |
+| 808 | Sample player, TR-808 and other sounds included | 23% with its default sample |
+| Booker | Hammond style organ | 51% |
+| Byte | Bytebeat | 28% |
+| Lattice | Drum patterns based on Mutable Instruments' [Grids](#grids) | 27% |
+
+**Thoughts:** the best match found so far, and DX is a good first one to try. Most programs read five analog inputs (A0 to A4). The w6 has two on snaps, so the rest need the A2, A3 and A4 pads or fixed settings. Programs that use D8 as a trigger need that moved to D0.
+
+### abSynth-FM
+
+[Code](https://github.com/boochow/abSynth-FM) · no license stated
+
+- FM synth with a 16-step sequencer and 16 stored sequences, for the Arduboy.
+- Uses Timer4 for PWM at about 31 kHz on D5 and D13 together.
+- Builds at 73% of the flash, screen code included.
+
+**Thoughts:** a working example of Timer4 audio on the w6's own chip, useful even if the synth isn't ported. The Arduboy's screen and buttons need replacing. Ask the author about a license before reusing code.
+
+### MozziScout
+
+[Code](https://github.com/todbot/MozziScout) · MIT
+
+- Mozzi sketches for the Oskitone Scout, a small keyboard kit.
+- A two-oscillator mono synth with a resonant filter (49% of the flash), a five-oscillator chord organ (38%), and four drums plus a bass voice (93%).
+
+**Thoughts:** clean, readable examples. The key scanning needs swapping for MIDI or a littleBits keyboard. Drums plus bass leaves almost no room for additions.
+
+### 303duino
+
+[Code](https://github.com/treisti/303duino) · no license stated
+
+- TB-303 style MIDI synth with a resonant filter, envelope, glide, and saw or square wave, built on Mozzi.
+- Builds at 80% of the flash. The author describes it as still in development.
+
+**Thoughts:** eight knobs need cutting down or moving to MIDI. On the w6, its MIDI input has to move to the separate serial port, and that uses D0.
+
+### MOD1 sketches
+
+[Rob Heel's firmwares](https://github.com/rob-scape/hgw-mod1-firmwares) (MIT) · [a copy of HAGIWO's examples](https://github.com/ichingxs4all/MOD1-Hagiwo-examples)
+
+- MOD1 is a Nano module by HAGIWO with three knobs, a button and four jacks.
+- LFOs, envelopes, clock dividers, Euclidean rhythms, a Turing Machine style random sequencer and several chaos generators.
+
+**Thoughts:** mostly control signals rather than sound, a good match for driving other littleBits. Many use Timer2, which the w6 lacks, so they won't compile until their output code is rewritten. The drum sequencer and Euclidean sketches don't, and built as they are.
 
 ## Other wizards
 
