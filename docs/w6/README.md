@@ -1,6 +1,6 @@
 # w6 Arduino bit: front and back
 
-Both views have USB at the top. These are drawings made from littleBits' own board file, not photos, so colors and part shapes are approximate. The pad positions and wiring come straight from the file.
+Both views have USB at the top. These are drawings made from littleBits' own board file, not photos, so colors and part shapes are approximate. The pad positions and wiring come straight from the file. The front layout and labels match a [product photo of the real board](https://www.adafruit.com/product/1888); the back hasn't been compared with a photo.
 
 Open the [front](w6-front.png) or [back](w6-back.png) at full size, or use the SVGs ([front](w6-front.svg), [back](w6-back.svg)) to zoom without blur.
 
