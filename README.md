@@ -3,6 +3,10 @@ littlebits-arduino
 
 Fun with Arduino Leonardo (littleBits w6 arduino bit).
 
+Reference :
+
+- [w6 front and back, with every pad labeled](docs/w6)
+
 Libraries :
 
 - [Coroutines](Libraries/Coroutines)
