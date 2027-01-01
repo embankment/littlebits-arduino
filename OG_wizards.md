@@ -322,7 +322,7 @@ Listing on the saved blog page in the [zip](#where-the-code-survives) · GPLv3
 
 - [tiefpunkt's index](https://notes.tiefpunkt.com/library/janostman-synths/): the best starting point, with links to copies of most sketches.
 - [Jan-Ostman-MCU-synth](https://github.com/xiaolaba/Jan-Ostman-MCU-synth): the repo is only a pointer to a [380 MB zip](https://drive.google.com/file/d/1-D_49Xt5H6MoAZn9cbzF6EJ3OYgIx0Qh/view) of sketches, saved blog pages and some board files. The original upload it credits is already gone.
-- Not for an AVR: the [dsp-G1](https://notes.tiefpunkt.com/library/janostman-synths/#dsp-g1--analog-modeling-synthesizer) analog modeling synth (NXP chip, source available) and the ESP8266 drum machines.
+- Not written for an AVR: the [dsp-G1](https://notes.tiefpunkt.com/library/janostman-synths/#dsp-g1--analog-modeling-synthesizer) analog modeling synth (NXP chip, source available) and the ESP8266 drum machines. A w6 port of the dsp-G1 is in [PR 5](https://github.com/embankment/littlebits-arduino/pull/5), tested only in a simulator so far. Jan's ATtiny85 article about it never included the synth engine.
 - **No code found yet:** Minimo (a Nano mono synth with a digital resonant filter), playWATCH and Camelion.
 
 ## Other wizards
