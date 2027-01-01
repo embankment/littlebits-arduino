@@ -41,7 +41,7 @@ Notes stop dead when released until CC 72 is above 0. The chip did the same. For
 ## Where it came from
 
 - [original/dspG1.c](original/dspG1.c) is Jan's complete source for the NXP LPC810 version, unchanged. It was saved from a [gist](https://gist.github.com/anonymous/2e3e1421afbd7ce3a0969e152b5d35db), and [tiefpunkt's notes](https://notes.tiefpunkt.com/library/janostman-synths/) has an identical copy. Its three include files weren't in either.
-- His [ATtiny85 article](https://web.archive.org/web/20190724010040/https://blog.dspsynth.eu/the-dsp-g1-synth-on-the-attiny85/) covers the PWM, MIDI input and sample buffer, then stops at the heading "The dsp-G1 synth engine". Archived copies from March to November 2019 all end there. The buffer idea is used here; the engine comes from the NXP source.
+- His [ATtiny85 article](https://web.archive.org/web/20190724010040/https://blog.dspsynth.eu/the-dsp-g1-synth-on-the-attiny85/) covers the PWM, MIDI input and sample buffer, then stops at the heading "The dsp-G1 synth engine". The copies compared, from March, July, September and November 2019, all end there. The buffer idea is used here; the engine comes from the NXP source.
 
 ## What changed from the chip
 
