@@ -2,7 +2,7 @@
 
 People who squeezed real music out of tiny 8-bit chips, collected as source material for the littleBits w6 Arduino bit.
 
-These notes come mostly from write-ups, readmes and product pages. Jan Ostman's synths were also read and test-compiled for size, and the timer and audio code was checked in the Kastle and Bleep Drum source. Nothing here has been run on a w6 yet.
+These notes come mostly from write-ups, readmes and product pages. The exceptions are Jan Ostman's own sketches, which were read and mostly test-compiled for size, and the timer and audio code in Kastle and Bleep Drum. Nothing here has been run on a w6 yet.
 
 ## What the w6 gives us
 
@@ -35,7 +35,10 @@ Other differences to expect when coming from an ATtiny85:
 - Kastle's ATtiny85s run at 8 MHz and the w6 at 16 MHz, so anything timed from the CPU clock doubles in speed.
 - The ATtiny85 has 8 KB of flash, 512 bytes of RAM, no hardware multiply and no serial port. The w6 has more of all of these, so code size and math should not be a problem.
 
-Of the Bastl and Bleep Labs projects here, Kastle is the only one confirmed to use an ATtiny.
+Who uses an ATtiny here:
+
+- **Jan Ostman's [CZ1](#cz1), [Drum8](#drum8) and [microBeat](#microbeat)** play audio through that 250 kHz PWM, so Timer4 is the natural place for their output.
+- **Kastle** is the only Bastl or Bleep Labs project confirmed to use one. It uses the fast timer for pitch, not for audio output.
 
 ## At a glance
 
@@ -55,6 +58,12 @@ Of the Bastl and Bleep Labs projects here, Kastle is the only one confirmed to u
 | [Solina](#solina) | Jan Ostman | String synth | Uno, Nano | Port, strong fit |
 | [dsp-D8 and dsp-L8](#dsp-d8-and-dsp-l8) | Jan Ostman | Eight-voice drum and Latin percussion chips | Uno, Nano | Port, trim samples first |
 | [O2 Minipops](#o2-minipops) | Jan Ostman | Korg Minipops 7 style rhythm box | Uno, Nano | Port, trim samples first |
+| [CZ1](#cz1) | Jan Ostman | Phase distortion oscillator | ATtiny85 | Port, best first target |
+| [Tiny-TS and micro-TS](#tiny-ts-and-micro-ts) | Jan Ostman | Mono synth with touch keys | ATmega328 | Port, strong fit |
+| [Infinity37](#infinity37) | Jan Ostman | 37-note polyphonic synth | Nano | Port, needs MIDI keys |
+| [Drum8](#drum8) | Jan Ostman | Eight drums in 6 KB of samples | ATtiny85, ATmega328 | Port, best-fitting drum box |
+| [microBeat](#microbeat) | Jan Ostman | Tiny Minipops rhythm box | ATtiny85 | Port, good fit |
+| [RMX-6 and XR10](#rmx-6-and-xr10) | Jan Ostman | Six drums, six outputs | ATmega328 | Borrow ideas |
 | [Arduino MIDI Sound Module](#arduino-midi-sound-module) | DLehenbauer | 16-voice General MIDI synth | Uno | Port, ambitious |
 | [play-v6](#play-v6) | Erix | Six-voice wavetable synth | ATmega328 | Borrow technique |
 | [µsynth](#µsynth) | Jacajack | PPG-style wavetable synth | ATmega328 at 20 MHz | Needs trimming |
@@ -175,9 +184,13 @@ Of the Bastl and Bleep Labs projects here, Kastle is the only one confirmed to u
 
 ## Jan Ostman
 
-[Code](https://github.com/hexagon5un/jan_ostmans_synths) · [Hackaday article](https://hackaday.com/2016/02/23/a-slew-of-open-source-synthesizers) · [archive of Jan's other synths](https://notes.tiefpunkt.com/library/janostman-synths/)
+[Code](https://github.com/hexagon5un/jan_ostmans_synths) · [Hackaday article](https://hackaday.com/2016/02/23/a-slew-of-open-source-synthesizers) · [where the rest survives](#where-the-code-survives)
 
-Four complete instruments, each a single short sketch. This repo is Elliot Williams' version for the Hackaday article, with the buttons and knobs swapped for single-key commands over the serial port. Jan's original blog is now reachable only through web archives.
+Jan published a long run of small synths and drum chips, then took much of it down. What follows comes from people who kept copies. There are two groups: the four sketches from the Hackaday article, and [later synths](#later-synths), most of them smaller and under a clearer license.
+
+### The Hackaday four
+
+Solina, dsp-D8, dsp-L8 and O2 Minipops, each a single short sketch. The linked repo is Elliot Williams' version for the article, with the buttons and knobs swapped for single-key commands over the serial port.
 
 How they all work:
 
@@ -220,6 +233,97 @@ The 32U4 builds are bigger mainly because they carry USB code.
 - Sends clock, reset and step-count signals out. The code comment says 40 kHz, but the timer setting works out to 20 kHz.
 
 **Thoughts:** a finished rhythm box, and the clock output could drive other littleBits. The cymbal and quijada use 17 KB of the 24 KB of samples, so that is where to trim.
+
+### Later synths
+
+All of these are complete sketches. Most carry GPLv3 notices; XR10's sketch has MIT-style terms, though its page says LGPL. Sizes are Uno builds unless noted. None has been built for the 32U4 yet, so allow a few KB more for USB.
+
+| Sketch | Chip | Samples | Flash | RAM |
+|---|---|---|---|---|
+| CZ1 | ATtiny85 | none | under 8 KB (chip limit) | under 512 bytes |
+| Infinity37 | ATmega328 | none | 3.9 KB | 299 bytes |
+| micro-TS | ATmega328 | none | 4.6 KB | 83 bytes |
+| Tiny-TS | ATmega328 | none | 5.9 KB | 269 bytes |
+| microBeat | ATtiny85 | 6.1 KB | under 8 KB (chip limit) | under 512 bytes |
+| Drum8 | ATmega328 version | 6.0 KB | 9.2 KB | 453 bytes |
+| XR10 | ATmega328 | 22.1 KB | 23.7 KB | 13 bytes |
+| RMX-6 | ATmega328 | 22.5 KB | 24.2 KB | 21 bytes |
+
+### CZ1
+
+[Code](https://github.com/4-3is4-me/CZ1) · GPLv3
+
+- A Casio CZ style phase distortion oscillator, which sounds like a saw wave going through a resonant low-pass filter. There is no actual filter.
+- The trick: a second sine phase runs at its own speed and restarts with every cycle of the note. That speed sets the "resonance" pitch, and a falling ramp hides the click at each restart. It takes two sine table lookups and about ten lines of code.
+- Runs at about 67 kHz, with 1V/octave pitch, one input for the resonance and one as a gate.
+
+**Thoughts:** the best first port of Jan's work. Three inputs and one audio output is exactly the shape of a w6, and it leaves nearly all the flash free. Jan also made a bare [sine oscillator template](https://gist.github.com/DSP-Synthesizers/be8645694f62e0d2773de12e6b44aa32) for the same chip.
+
+### Tiny-TS and micro-TS
+
+[Tiny-TS code](https://gist.github.com/ramiabraham/b98fa11720477a7fc9fcfa2d833c9169) · [Tiny-TS build page](https://www.hackster.io/janost/tiny-ts-an-open-source-diy-touch-synthesizer-14ce7d) · micro-TS is in the [zip](#where-the-code-survives) · GPLv3
+
+- Two detuned CZ1 oscillators plus an attack and release envelope on both volume and resonance, at about 35 kHz.
+- Capacitive touch keys read straight from the chip's pins, with no extra parts. It counts how many instructions a pin takes to go high.
+- Six knobs, 1V/octave pitch out and gate out.
+- The larger mini-TS adds 25 keys and a small OLED menu on the same engine. The Breadboard-TS is a test bench with an oscilloscope display, not really a synth.
+
+**Thoughts:** the CZ1 grown into a full instrument. The w6 doesn't have the pins for the keys and six knobs, so take the engine and play it from MIDI or a littleBits keyboard. The mini-TS is a good reference for a synth with an OLED menu.
+
+### Infinity37
+
+[Archive](https://notes.tiefpunkt.com/library/janostman-synths/), also in the [zip](#where-the-code-survives) · GPLv3
+
+- 37 pulse-wave oscillators, one per key, each with its own envelope. All of them can sound at once.
+- Silent keys are skipped, so time is only spent on notes you can hear.
+- About 16.7 kHz sample rate, with an LFO on pulse width and MIDI in.
+
+**Thoughts:** the most notes for the least code on this list. The sound code is one long run of near-identical blocks, easy to cut down to fewer keys. MIDI input needs moving to the w6's serial port registers.
+
+### Drum8
+
+[14-pin chip version](https://gist.github.com/dromer/f7e60e098c4d3fb56a8d83e6e288fa96) · [ATtiny85 version](https://gist.github.com/wyan/e636852c54530d1bc9e9c4975024bc27) · GPLv3
+
+- Eight drums in 6 KB of samples, at 20 kHz.
+- The first version has eight trigger inputs plus pitch and accent. The ATtiny85 version has one trigger, and a voltage picks the drum.
+
+**Thoughts:** the easy answer to the size problem with D8, L8 and O2. It should fit on the w6 with room for patterns. The one-trigger version suits the w6's few inputs.
+
+**Watch out:** the GitHub repo [4-3is4-me/Drum8](https://github.com/4-3is4-me/Drum8) holds the CZ1 sketch by mistake. Use the gists.
+
+### microBeat
+
+Listing on the saved blog page in the [zip](#where-the-code-survives) · GPLv3
+
+- The O2 Minipops rhythm box, patterns included, squeezed into an ATtiny85's 8 KB.
+- It fits because the samples are a quarter of the length: played at 5 kHz instead of 20 kHz.
+- Knobs for tempo and pattern, plus clock out.
+
+**Thoughts:** a middle ground would suit the w6: keep the drums at 20 kHz and use these short versions for the cymbal and quijada only.
+
+### RMX-6 and XR10
+
+[RMX-6 code](https://gist.github.com/anonymous/92c46cbea8e7cca0de256c69433e1d60) · [XR10 page](https://www.hackster.io/janost/xr10-open-source-drum-module-6b2b3f)
+
+- Six drums, each with its own PWM output, trigger input and pitch knob. Same design, different sample sets.
+- There is no mixing. Each of the six PWM pins plays one sound.
+
+**Thoughts:** not a direct port, since the w6 has two audio snaps and too few pins. The idea is worth taking: kick on D5 and the rest on D9 would let each go through its own littleBits filter.
+
+### Altered versions worth knowing
+
+- [The Wee O3](https://github.com/mark-orion/The-Wee-O3): O2 Minipops on a Nano with voltage control of pitch, tempo and pattern, and a clock input. The readme says it works with the **littleBits output of the Korg SQ-1**. Free for non-commercial use.
+- [o2-minipops](https://github.com/danielappelt/o2-minipops): adds MIDI clock sync.
+- [Perculator Mini Pops](https://github.com/JuperTronic/Jupertronic_Perculator_Mini_Pops): built on the Wee O3 with new 1980s patterns and a display on a second Arduino.
+- [ArduinoSolina](https://github.com/reaktanzstufe2000/ArduinoSolina): a cleaned-up, commented, MIDI-only Solina. The better starting point for a Solina port. Changes are CC BY-NC-SA 4.0.
+- [GRAINS-Strings](https://github.com/duddex/GRAINS-Strings) and [GRAINS-O2Minipops](https://github.com/duddex/GRAINS-O2Minipops): versions for a small modular synth board. Not opened yet.
+
+### Where the code survives
+
+- [tiefpunkt's index](https://notes.tiefpunkt.com/library/janostman-synths/): the best starting point, with links to copies of most sketches.
+- [Jan-Ostman-MCU-synth](https://github.com/xiaolaba/Jan-Ostman-MCU-synth): the repo is only a pointer to a [380 MB zip](https://drive.google.com/file/d/1-D_49Xt5H6MoAZn9cbzF6EJ3OYgIx0Qh/view) of sketches, saved blog pages and some board files. The original upload it credits is already gone.
+- Not for an AVR: the [dsp-G1](https://notes.tiefpunkt.com/library/janostman-synths/#dsp-g1--analog-modeling-synthesizer) analog modeling synth (NXP chip, source available) and the ESP8266 drum machines.
+- **No code found yet:** Minimo (a Nano mono synth with a digital resonant filter), playWATCH and Camelion.
 
 ## Other wizards
 
